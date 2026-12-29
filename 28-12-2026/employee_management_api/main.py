@@ -7,10 +7,9 @@ class Student(BaseModel):
   salary : int
 
 class UpdateStudent(BaseModel):
-  name : str
-  department : str
-  salary : int
-
+  name : str | None = None
+  department : str | None = None
+  salary : int | None = None
 
 app = FastAPI()
 
@@ -65,7 +64,7 @@ def add_emp(emp : Student):
   return new_emp
 
 @app.put("/employees/{id}")
-def update_emp(
+def put_emp(
   id : int,
   emp : UpdateStudent
 ):
@@ -86,15 +85,32 @@ def update_emp(
 
   raise HTTPException(
     status_code= 404,
-    detail="Employees not found"
+    detail="Employee not found"
   )
+
+@app.patch("/employees/{id}")
+def patch_emp(
+  id : int,
+  emp : UpdateStudent
+):
+
+  for ind, val in enumerate(employees):
+    if val["id"] == id:
+      update_emp = emp.model_dump(exclude_unset=True)
+      employees[ind].update(update_emp)
+      return employees[ind]
+
+  raise HTTPException(
+    status_code=404,
+    detail="Employee not found"
+  )
+
 
 
 @app.delete("/employees/{id}")
 def delete(
   id : int
 ):
-
   for ind, emp in enumerate(employees):
     if emp["id"] == id:
       delete_emp = employees.pop(ind)
@@ -102,5 +118,5 @@ def delete(
 
   raise HTTPException(
     status_code= 404,
-    detail="Employees not found"
+    detail="Employee not found"
   )
