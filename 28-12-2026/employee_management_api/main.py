@@ -1,5 +1,6 @@
-from fastapi import FastAPI,HTTPException
+from fastapi import FastAPI,HTTPException,status
 from pydantic import BaseModel
+
 
 class Student(BaseModel):
   name : str
@@ -35,7 +36,10 @@ employees = [
 ]
 
 
-@app.get("/employees")
+@app.get(
+  "/employees",
+  status_code=status.HTTP_200_OK
+)
 def fetchall():
   return employees
 
@@ -47,11 +51,14 @@ def fetch_by_id(id: int):
       return emp
 
   raise HTTPException(
-    status_code = 404,
+    status_code = status.HTTP_404_NOT_FOUND,
     detail = "Employee Not Found"
   )
 
-@app.post("/employees")
+@app.post(
+  "/employees",
+  status_code=status.HTTP_201_CREATED
+)
 def add_emp(emp : Student):
 
   new_emp = {
@@ -63,7 +70,9 @@ def add_emp(emp : Student):
   employees.append(new_emp)
   return new_emp
 
-@app.put("/employees/{id}")
+@app.put(
+  "/employees/{id}"
+)
 def put_emp(
   id : int,
   emp : UpdateStudent
@@ -84,8 +93,8 @@ def put_emp(
       return updated_emp
 
   raise HTTPException(
-    status_code= 404,
-    detail="Employee not found"
+    status_code = status.HTTP_404_NOT_FOUND,
+    detail = "Employee not found"
   )
 
 @app.patch("/employees/{id}")
@@ -101,13 +110,16 @@ def patch_emp(
       return employees[ind]
 
   raise HTTPException(
-    status_code=404,
-    detail="Employee not found"
+    status_code = status.HTTP_404_NOT_FOUND,
+    detail = "Employee not found"
   )
 
 
 
-@app.delete("/employees/{id}")
+@app.delete(
+  "/employees/{id}",
+  status_code=status.HTTP_200_OK
+)
 def delete(
   id : int
 ):
@@ -117,6 +129,6 @@ def delete(
       return "Employee Deleted"
 
   raise HTTPException(
-    status_code= 404,
-    detail="Employee not found"
+    status_code = status.HTTP_404_NOT_FOUND,
+    detail = "Employee not found"
   )
