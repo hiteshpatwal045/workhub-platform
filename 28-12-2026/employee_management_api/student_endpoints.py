@@ -66,7 +66,7 @@ def get_department_wise_student(
 
 
 
-
+#Fetching the Headers
 @app.get(
   "/getcategory/{category}",
   summary = "Getting the category",
