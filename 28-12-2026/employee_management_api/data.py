@@ -1,12 +1,20 @@
 from pydantic import BaseModel
 from enum import Enum
 
-class Category(str, Enum):
+class Category(str , Enum):
   SE = "Software Engineer"
   SA = "System Analyst"
   SD = "Senior Developer"
   TL = "Team Lead"
   AE = "Associate Engineer"
+
+
+class HeaderName(str, Enum):
+  HOST = "host"
+  USER_AGENT = "user-agent"
+  ACCEPT = "accept"
+  AUTHORIZATION = "authorization"
+  CONTENT_TYPE = "content-type"
 
 
 class RequestStudent(BaseModel):
@@ -17,11 +25,13 @@ class RequestStudent(BaseModel):
   designation : str
   salary : float
 
+
 class ResponseStudent(BaseModel):
   student_id : int | None = None
   name : str | None = None
   age : int | None = None
   designation : str | None = None
+
 
 students = [
   RequestStudent(student_id=1, name="Aarav Sharma", age=24, company="Infosys", designation="Software Engineer", salary=650000.0),
