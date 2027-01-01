@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, status, Path
+from fastapi import FastAPI, HTTPException, status, Path, Query, Header
 from typing import Annotated
 
 from data import (
@@ -11,15 +11,17 @@ from data import (
 app = FastAPI()
 
 
-@app.get(
-  "/getcategory/{category}",
-  summary = "Getting the category",
-  status_code = status.HTTP_200_OK
-)
-def get_category(category: Category):
 
+
+@app.get(
+  "/students/get-headers",
+  status_code= status.HTTP_200_OK,
+)
+def get_headers(
+  user_agent : str | None = Header(default= None)
+):
   return {
-    "category" : category
+    "headers_info" : user_agent
   }
 
 
@@ -32,6 +34,49 @@ def get_category(category: Category):
 )
 def get_all_students():
   return students
+
+
+# Pagination
+@app.get(
+  "/student/departments",
+  status_code= status.HTTP_200_OK,
+  response_model= list[ResponseStudent]
+)
+def get_department_wise_student(
+  department : Category | None = None,
+  skip : Annotated[int,Query(ge=0)] = 0,
+  limit : Annotated[int,Query(ge=1,le=50)] = 5,
+  age : Annotated[int,Query(ge=18)] = 18
+):
+  match = []
+
+  for stud in students:
+    if department is not None and stud.designation != department:
+      continue
+    if stud.age < age:
+      continue
+    match.append(stud)
+
+  if not match:
+    raise HTTPException(
+      status_code= status.HTTP_404_NOT_FOUND,
+      detail= "No student Found"
+    )
+  return match[skip:skip + limit]
+
+
+
+
+@app.get(
+  "/getcategory/{category}",
+  summary = "Getting the category",
+  status_code = status.HTTP_200_OK
+)
+def get_category(category: Category):
+
+  return {
+    "category" : category
+  }
 
 
 
@@ -76,3 +121,8 @@ def get_student_by_name(
     )
 
   return match
+
+
+
+
+
